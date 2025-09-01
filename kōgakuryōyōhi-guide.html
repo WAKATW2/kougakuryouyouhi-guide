@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高額療養費制度 解説ナビ</title>
+    <!-- Chosen Palette: Calm Harmony (Slate, Teal, Stone) -->
+    <!-- Application Structure Plan: A single-page application with a top navigation bar that smoothly scrolls to thematic sections. The structure is designed for intuitive exploration, starting with a general overview and an interactive calculator for immediate engagement. It then moves to procedural guides (how to apply), followed by a specific, high-stakes use case (cervical cancer treatment costs) with data visualizations and detailed treatment information. The final section is an FAQ to address common misunderstandings directly, using a more realistic cost example. This task-oriented flow—from understanding, to applying, to exploring specific scenarios—was chosen over a simple linear list to better serve users with different levels of knowledge and immediate needs. -->
+    <!-- Visualization & Content Choices: 
+    1. Overview: Report Info (制度の概要) -> Goal (Inform, Engage) -> Presentation (Interactive Calculator) -> Interaction (User selects income, inputs cost, sees result) -> Justification (Makes abstract concept tangible and personal) -> Method (Vanilla JS, HTML/Tailwind).
+    2. Application Process: Report Info (申請の流れ) -> Goal (Organize, Instruct) -> Presentation (Visual flowchart diagram for 事後申請 and a detailed list for 事前申請) -> Interaction (Clear visual path) -> Justification (Easier to understand than text) -> Method (HTML/Tailwind).
+    3. Cervical Cancer Costs: Report Info (子宮頸がん治療費) -> Goal (Compare, Inform) -> Presentation (Bar Chart for average costs, detailed list for treatment methods, staged treatment) -> Interaction (Tooltips on hover for details, scroll for more info) -> Justification (Effective for comparing cost magnitudes and providing specific data) -> Library (Chart.js/Canvas).
+    4. Treatment Costs with Schedule/Unit Price: Report Info (治療法別費用と日程/単価) -> Goal (Clarify, Detail) -> Presentation (Detailed Cards with text and data) -> Interaction (User can read specific details) -> Justification (Provides the specific information requested in an easy-to-read format) -> Method (HTML/Tailwind).
+    5. FAQs: Report Info (医療保険との関係, 誤解, 申請詳細) -> Goal (Clarify, Inform) -> Presentation (Accordion-style Q&A) -> Interaction (Click to expand/collapse) -> Justification (Keeps UI clean, user-focused, and addresses common misconceptions and specific procedural questions with realistic examples) -> Method (Vanilla JS).
+    6. Limit Application Certificate: Report Info (限度額適用認定証) -> Goal (Explain, Guide) -> Presentation (Structured list with icons) -> Interaction (Reading the list) -> Justification (Summarizes key info in a scannable format for clarity) -> Method (HTML/Tailwind).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 450px;
+            max-height: 60vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .section-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .faq-item details > summary {
+            list-style: none;
+        }
+        .faq-item details > summary::-webkit-details-marker {
+            display: none;
+        }
+        .faq-item summary .icon {
+            transition: transform 0.2s;
+        }
+        .faq-item details[open] summary .icon {
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-bold text-xl text-teal-600">高額療養費制度ナビ</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#section-1" class="text-slate-600 hover:bg-teal-500 hover:text-white px-3 py-2 rounded-md text-sm font-medium">制度の概要</a>
+                        <a href="#section-2" class="text-slate-600 hover:bg-teal-500 hover:text-white px-3 py-2 rounded-md text-sm font-medium">限度額認定証</a>
+                        <a href="#section-3" class="text-slate-600 hover:bg-teal-500 hover:text-white px-3 py-2 rounded-md text-sm font-medium">子宮頸がん費用</a>
+                        <a href="#section-4" class="text-slate-600 hover:bg-teal-500 hover:text-white px-3 py-2 rounded-md text-sm font-medium">よくある質問</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <section id="section-1" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">高額療養費制度をわかりやすく解説</h1>
+                <p class="text-lg text-slate-600">医療費の負担を軽くするための大切な制度です。</p>
+            </div>
+
+            <div class="section-card">
+                <h2 class="text-2xl font-bold text-teal-700 mb-4">1. 制度の概要</h2>
+                <p class="mb-6">高額療養費制度は、1か月（月の初めから終わりまで）にかかった医療費の自己負担額が、所得に応じて定められた上限額を超えた場合に、その超えた金額が後から払い戻される公的医療保険の制度です。これにより、大きな病気やケガをしても、家計への負担が過度になることを防ぎます。</p>
+                
+                <div class="bg-stone-100 p-6 rounded-lg">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">自己負担額シミュレーション</h3>
+                    <p class="mb-4 text-sm">ご自身の所得区分と1か月の総医療費（10割）を入力すると、自己負担上限額と払い戻し額の目安がわかります。</p>
+                    <div class="grid md:grid-cols-2 gap-6 items-end">
+                        <div>
+                            <label for="income-bracket" class="block text-sm font-medium text-slate-700 mb-1">所得区分を選択 (70歳未満)</label>
+                            <select id="income-bracket" class="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                                <option value="1">年収約1,160万円～</option>
+                                <option value="2">年収約770万～約1,160万円</option>
+                                <option value="3" selected>年収約370万～約770万円</option>
+                                <option value="4">～年収約370万円</option>
+                                <option value="5">住民税非課税者</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="medical-cost" class="block text-sm font-medium text-slate-700 mb-1">総医療費（10割）を入力 (円)</label>
+                            <input type="number" id="medical-cost" value="400000" class="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500" placeholder="例: 400000">
+                        </div>
+                        <div class="md:col-span-2">
+                             <button id="calculate-btn" class="w-full bg-teal-600 text-white font-bold py-2 px-4 rounded-md hover:bg-teal-700 transition-colors">計算する</button>
+                        </div>
+                    </div>
+                    <div id="result" class="mt-6 bg-white p-4 rounded-lg border border-teal-200 hidden">
+                        <h4 class="font-bold text-lg mb-2">計算結果</h4>
+                        <div class="space-y-2 text-slate-700">
+                            <p>窓口での自己負担額 (3割負担): <span id="payment" class="font-bold text-xl text-red-600"></span></p>
+                            <p>自己負担上限額: <span id="limit" class="font-bold text-xl text-teal-700"></span></p>
+                            <p>払い戻される金額: <span id="refund" class="font-bold text-xl text-green-600"></span></p>
+                            <hr class="my-2">
+                            <p class="font-bold">最終的な自己負担額: <span id="final-cost" class="font-bold text-2xl text-teal-800"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section-2" class="mb-16 scroll-mt-20">
+            <div class="section-card">
+                <h2 class="text-2xl font-bold text-teal-700 mb-4">2. 限度額適用認定証</h2>
+                <p class="mb-6">「限度額適用認定証」は、病院窓口での支払いを最初から自己負担上限額までに抑えることができる、非常に便利な証明書です。これにより、高額な医療費を一時的に立て替える必要がなくなります。</p>
+
+                <div class="space-y-6">
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h3 class="font-bold text-lg text-slate-800 mb-3">限度額適用認定証とは？</h3>
+                        <p class="text-sm">事前に申請することで交付される書類です。これを医療機関の窓口で提示するだけで、1か月の窓口負担が所得に応じた自己負担上限額までとなり、事後の払い戻し手続きが不要になります。</p>
+                    </div>
+
+                    <div class="bg-teal-50 p-6 rounded-lg border border-teal-200">
+                        <h3 class="font-bold text-lg text-slate-800 mb-3">取得方法と使い方</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <ul class="space-y-4">
+                                <li class="flex items-start">
+                                    <span class="text-teal-600 text-xl mr-3 mt-1 flex-shrink-0">📜</span>
+                                    <div><span class="font-semibold">申請書の入手</span><br><span class="text-sm">加入している健康保険（会社の担当者、健康保険組合、市区町村の窓口）で申請書をもらいます。</span></div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-teal-600 text-xl mr-3 mt-1 flex-shrink-0">📝</span>
+                                    <div><span class="font-semibold">申請書を提出</span><br><span class="text-sm">記入後、申請書を窓口に提出します。郵送で手続きできる場合もあります。</span></div>
+                                </li>
+                            </ul>
+                            <ul class="space-y-4">
+                                <li class="flex items-start">
+                                    <span class="text-teal-600 text-xl mr-3 mt-1 flex-shrink-0">📄</span>
+                                    <div><span class="font-semibold">認定証の受け取り</span><br><span class="text-sm">申請後、約1週間で「限度額適用認定証」が交付されます。</span></div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-teal-600 text-xl mr-3 mt-1 flex-shrink-0">🏥</span>
+                                    <div><span class="font-semibold">医療機関で提示</span><br><span class="text-sm">保険証と一緒に、受診時や入院時に窓口で提示してください。</span></div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-3" class="mb-16 scroll-mt-20">
+            <div class="section-card">
+                <h2 class="text-2xl font-bold text-teal-700 mb-4">3. 子宮頸がん治療と高額療養費制度</h2>
+                <p class="mb-6">子宮頸がんの治療は長期にわたり、医療費が高額になることが多いため、高額療養費制度の活用が特に重要です。治療開始前に「限度額適用認定証」を準備しておくことで、毎月の医療費の支払いを自己負担上限額に抑えることができ、経済的な見通しが立てやすくなります。</p>
+
+                <div class="mb-10">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">子宮頸がん治療の費用目安</h3>
+                    <p class="text-sm mb-4 text-slate-600">グラフは、治療開始から一定期間にかかる自己負担額の一般的な目安を示したものです。実際の費用は病状や治療内容により異なります。</p>
+                    <div class="chart-container">
+                        <canvas id="cancer-cost-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="mb-10">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">ステージ別の治療手法と費用</h3>
+                    <div id="staged-treatment-details" class="space-y-6"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">主な治療法と費用の目安</h3>
+                     <p class="text-sm mb-4 text-slate-600">子宮頸がんの主な治療法と、その費用・日程・単価の目安です。これらが高額になった場合に制度が適用されます。</p>
+                     <div class="space-y-6" id="treatment-details"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-4" class="scroll-mt-20">
+            <div class="section-card">
+                <h2 class="text-2xl font-bold text-teal-700 mb-6">4. よくある質問 (FAQ)</h2>
+                <div class="space-y-4">
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">高額療養費制度の申請に、必要な材料は何ですか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>一般的に以下のものが必要となります。申請先の健康保険によって異なる場合がありますので、事前に確認することをお勧めします。</p>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>健康保険証</li>
+                                    <li>病院や薬局の領収書（原本）</li>
+                                    <li>高額療養費支給申請書</li>
+                                    <li>振込先の口座情報がわかるもの（預金通帳など）</li>
+                                    <li>本人確認書類（運転免許証など）</li>
+                                    <li>マイナンバーがわかるもの</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">申請は本人以外でもできますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>はい、<strong>世帯主</strong>や、本人の代理人でも申請が可能です。ただし、代理人が申請する場合は、委任状や代理人の本人確認書類が必要になることが一般的です。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                     <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">自分が扶養対象の場合、家族と一緒に計算しますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>はい、同じ医療保険に加入している場合は、ひと月にかかった医療費を世帯単位で合算することができます。これを「世帯合算」と呼び、家族全員の医療費をまとめて自己負担上限額を超えた分が払い戻されます。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">父親の扶養対象です。自分で高額療養費制度を使いたい場合の手順は？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>この場合、あなたが加入しているのは父親と同じ医療保険です。申請は、保険の加入者である<strong>父親が世帯主として行う</strong>のが原則となります。</p>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>まず、父親の健康保険（会社の人事担当者、健康保険組合など）に連絡し、申請書を入手してもらってください。</li>
+                                    <li>必要書類（あなたの医療費領収書など）を準備し、申請書に記入して、父親に提出を依頼してください。</li>
+                                    <li>申請には、父親とあなたの情報が必要となります。</li>
+                                </ul>
+                                <p class="mt-2">なお、手続きをあなた自身が行いたい場合は、父親に委任状を作成してもらうことで、代理人として申請できる場合が多いです。事前に健康保険の窓口に確認してみることをお勧めします。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">民間の医療保険に入っていても、高額療養費制度は使えますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>はい、全く問題なく利用できます。両者は衝突しません。</p><br>
+                                <p>・<strong>高額療養費制度</strong>：公的医療保険の一部で、保険診療の自己負担額を軽減します。</p>
+                                <p>・<strong>民間の医療保険</strong>：入院給付金や手術給付金で、差額ベッド代や食事代、先進医療費など、公的保険でカバーされない費用を補うものです。</p><br>
+                                <p>両方を活用することで、医療費の負担をさらに軽減できます。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">治療費40万円（自己負担12万円）でも払い戻しはありますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>はい、払い戻しの対象になります。</p><br>
+                                <p>・<strong>治療費40万円</strong>の場合、公的医療保険適用後の自己負担額は<strong>12万円</strong>（40万円 × 3割）になります。</p>
+                                <p>・一般的な所得の方の自己負担上限額は、<strong>約8万円強</strong>です。</p>
+                                <p>・このケースでは、自己負担額12万円が上限額を超えているため、その差額が後日払い戻されます。</p>
+                                <p>・申請から約1～2か月後に、**約4万円**の高額療養費が給付されることになります。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">複数の病院にかかった場合、医療費は合算できますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>はい、同じ月に同じ健康保険に加入していれば、複数の医療機関で支払った保険診療の自己負担額を合算できます。また、同じ世帯の家族の自己負担額も合算できる場合があります（世帯合算）。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                     <div class="faq-item border-b border-slate-200 pb-4">
+                        <details>
+                            <summary class="flex justify-between items-center cursor-pointer py-2">
+                                <span class="font-semibold text-slate-800">申請を忘れたらどうなりますか？</span>
+                                <span class="icon text-teal-500 text-2xl font-light">+</span>
+                            </summary>
+                            <div class="pt-2 px-2 text-slate-600">
+                                <p>高額療養費の申請には時効があり、診療を受けた月の翌月の初日から2年間です。この期間内であれば、さかのぼって申請することが可能です。心当たりのある方は、加入している健康保険にお問い合わせください。</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm text-slate-400">
+            <p>&copy; 2025 高額療養費制度 解説ナビ. All rights reserved.</p>
+            <p class="mt-1">この情報は一般的な内容です。正確な情報はご加入の健康保険組合や市区町村にご確認ください。</p>
+        </div>
+    </footer>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const incomeBrackets = {
+        '1': { formula: (cost) => 252600 + (cost - 842000) * 0.01 },
+        '2': { formula: (cost) => 167400 + (cost - 558000) * 0.01 },
+        '3': { formula: (cost) => 80100 + (cost - 267000) * 0.01 },
+        '4': { formula: (cost) => 57600 },
+        '5': { formula: (cost) => 35400 },
+    };
+
+    const calculateBtn = document.getElementById('calculate-btn');
+    const resultDiv = document.getElementById('result');
+
+    function formatCurrency(num) {
+        return `¥${Math.round(num).toLocaleString()}`;
+    }
+
+    function calculate() {
+        const bracket = document.getElementById('income-bracket').value;
+        const totalCost = parseFloat(document.getElementById('medical-cost').value) || 0;
+        
+        if (totalCost <= 0) return;
+
+        let limit;
+        if (bracket === '1' && totalCost < 842000) limit = 252600;
+        else if (bracket === '2' && totalCost < 558000) limit = 167400;
+        else if (bracket === '3' && totalCost < 267000) limit = 80100;
+        else {
+            limit = incomeBrackets[bracket].formula(totalCost);
+        }
+        
+        const paymentAtWindow = totalCost * 0.3;
+        const refund = Math.max(0, paymentAtWindow - limit);
+        const finalCost = paymentAtWindow - refund;
+
+        document.getElementById('payment').textContent = formatCurrency(paymentAtWindow);
+        document.getElementById('limit').textContent = formatCurrency(limit);
+        document.getElementById('refund').textContent = formatCurrency(refund);
+        document.getElementById('final-cost').textContent = formatCurrency(finalCost);
+        
+        resultDiv.classList.remove('hidden');
+    }
+
+    calculateBtn.addEventListener('click', calculate);
+    calculate();
+
+
+    const cancerCostData = {
+        labels: ['子宮頸がん'],
+        datasets: [{
+            label: '治療費用の目安（年間自己負担額）',
+            data: [75],
+            backgroundColor: 'rgba(20, 184, 166, 0.6)',
+            borderColor: 'rgba(15, 118, 110, 1)',
+            borderWidth: 1
+        }]
+    };
+    
+    const cancerCostCtx = document.getElementById('cancer-cost-chart').getContext('2d');
+    new Chart(cancerCostCtx, {
+        type: 'bar',
+        data: cancerCostData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: false },
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `目安: ${context.raw.toLocaleString()} 万円程度`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: '自己負担額（万円）'
+                    },
+                    max: 150
+                }
+            }
+        }
+    });
+
+    const stagedTreatmentDetails = [
+        {
+            stage: 'ステージI期',
+            description: '早期発見の場合で、がんが子宮頸部にとどまっている状態です。',
+            methods: '手術療法（円錐切除術など）。',
+            cost: '約30万～50万円'
+        },
+        {
+            stage: 'ステージII期',
+            description: 'がんが子宮頸部を越えて広がっている状態です。',
+            methods: '広汎子宮全摘出術、または化学放射線療法。',
+            cost: '約50万～150万円'
+        },
+        {
+            stage: 'ステージIII期',
+            description: 'がんが骨盤壁や腟下部にまで広がっている状態です。',
+            methods: '化学放射線療法が中心となります。',
+            cost: '約100万～200万円'
+        },
+        {
+            stage: 'ステージIV期',
+            description: 'がんが膀胱や直腸、または遠くの臓器に転移している状態です。',
+            methods: '化学療法、緩和ケアが中心となります。',
+            cost: '約150万～300万円'
+        }
+    ];
+
+    const stagedTreatmentDetailsContainer = document.getElementById('staged-treatment-details');
+    stagedTreatmentDetails.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-stone-50 p-6 rounded-lg border border-stone-200';
+        card.innerHTML = `
+            <h4 class="font-bold text-lg text-teal-800 mb-2">${item.stage}</h4>
+            <p class="text-sm text-slate-700 mb-2">${item.description}</p>
+            <ul class="text-sm space-y-1">
+                <li><span class="font-bold">主な治療法: </span>${item.methods}</li>
+                <li><span class="font-bold">費用目安 (3割負担時): </span>${item.cost}</li>
+            </ul>
+        `;
+        stagedTreatmentDetailsContainer.appendChild(card);
+    });
+
+    const treatmentDetails = [
+        {
+            name: '手術療法（子宮摘出）',
+            cost: '約40万～80万円',
+            duration: '入院期間：約1～2週間',
+            unitPrice: '手術費：約25万円、入院費など'
+        },
+        {
+            name: '放射線療法',
+            cost: '約50万～150万円',
+            duration: '治療期間：約1.5～2か月',
+            unitPrice: '照射費用：1回あたり数千円～数万円'
+        },
+        {
+            name: '化学療法（抗がん剤治療）',
+            cost: '約20万～100万円',
+            duration: '投与期間：1クール約3～4週間',
+            unitPrice: '薬剤費：使用する薬によって変動'
+        }
+    ];
+
+    const treatmentDetailsContainer = document.getElementById('treatment-details');
+    treatmentDetails.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-stone-50 p-6 rounded-lg border border-stone-200';
+        card.innerHTML = `
+            <h4 class="font-bold text-lg text-teal-800 mb-2">${item.name}</h4>
+            <ul class="text-sm space-y-2">
+                <li><span class="font-bold">費用目安 (3割負担時): </span>${item.cost}</li>
+                <li><span class="font-bold">主な日程: </span>${item.duration}</li>
+                <li><span class="font-bold">単価例: </span>${item.unitPrice}</li>
+            </ul>
+        `;
+        treatmentDetailsContainer.appendChild(card);
+    });
+});
+</script>
+</body>
+</html>
